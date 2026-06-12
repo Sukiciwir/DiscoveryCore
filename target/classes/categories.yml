@@ -1,0 +1,112 @@
+# DiscoveryCore — Custom Discovery Categories
+# Define the achievements that get tracked as "first ever" discoveries.
+# Built-in vanilla discoveries are registered automatically.
+# Use this file to register custom discovery types or override display names.
+#
+# Each entry:
+#   type-key:            Unique internal identifier (no spaces, use underscores)
+#   category:            ITEMS | ECONOMY | FISHING | COMBAT | BOSSES | COLLECTIONS | TOWNS | NATIONS | PLAYTIME | SKILLS | CUSTOM
+#   display-name:        MiniMessage formatted name shown in GUI
+#   achievement-text:    Text used in broadcast: "became the first player to {achievement-text}"
+#   icon:                Bukkit Material name for the GUI icon
+#   enabled:             true | false
+
+# ─────────────────────────────────────────────────────────────────────────────
+# VANILLA / BUILT-IN CATEGORIES
+# These are auto-registered from game events. Listed here for display overrides.
+# ─────────────────────────────────────────────────────────────────────────────
+vanilla:
+  FIRST_DRAGON_KILL:
+    category: BOSSES
+    display-name: "<red>First Dragon Slayer</red>"
+    achievement-text: "slay the <red>Ender Dragon</red>"
+    icon: DRAGON_HEAD
+    enabled: true
+
+  FIRST_WITHER_KILL:
+    category: BOSSES
+    display-name: "<gray>First Wither Slayer</gray>"
+    achievement-text: "slay the <gray>Wither</gray>"
+    icon: WITHER_SKELETON_SKULL
+    enabled: true
+
+  FIRST_ELDER_GUARDIAN_KILL:
+    category: BOSSES
+    display-name: "<aqua>First Guardian Slayer</aqua>"
+    achievement-text: "slay the <aqua>Elder Guardian</aqua>"
+    icon: PRISMARINE_CRYSTALS
+    enabled: true
+
+  FIRST_NETHER_ENTER:
+    category: COMBAT
+    display-name: "<red>First Nether Explorer</red>"
+    achievement-text: "enter the <red>Nether</red>"
+    icon: NETHER_BRICK
+    enabled: true
+
+  FIRST_END_ENTER:
+    category: COMBAT
+    display-name: "<dark_purple>First End Explorer</dark_purple>"
+    achievement-text: "enter <dark_purple>The End</dark_purple>"
+    icon: END_STONE
+    enabled: true
+
+  FIRST_NETHERITE_ARMOR:
+    category: ITEMS
+    display-name: "<dark_gray>First Netherite Set</dark_gray>"
+    achievement-text: "obtain a full <dark_gray>Netherite armor set</dark_gray>"
+    icon: NETHERITE_CHESTPLATE
+    enabled: true
+
+  FIRST_BEACON:
+    category: ITEMS
+    display-name: "<white>First Beacon</white>"
+    achievement-text: "place a <white>Beacon</white>"
+    icon: BEACON
+    enabled: true
+
+# ─────────────────────────────────────────────────────────────────────────────
+# HOOK-BASED CATEGORIES (registered by hooks automatically when plugin detected)
+# ─────────────────────────────────────────────────────────────────────────────
+hooks:
+  # RarityCore hook registers these automatically for each rarity tier
+  rarity:
+    FIRST_MYTHIC_ITEM:
+      category: ITEMS
+      display-name: "<gradient:#c084fc:#818cf8>First Mythic Item</gradient>"
+      achievement-text: "obtain a <gradient:#c084fc:#818cf8>Mythic</gradient> item"
+      icon: AMETHYST_SHARD
+      enabled: true
+    FIRST_LEGENDARY_ITEM:
+      category: ITEMS
+      display-name: "<gold>First Legendary Item</gold>"
+      achievement-text: "obtain a <gold>Legendary</gold> item"
+      icon: NETHER_STAR
+      enabled: true
+    FIRST_COLLECTION_COMPLETE:
+      category: COLLECTIONS
+      display-name: "<green>First Collection Completed</green>"
+      achievement-text: "complete a <green>collection</green>"
+      icon: BOOK
+      enabled: true
+
+  # EvenMoreFish hook registers these
+  fishing:
+    FIRST_MYTHIC_FISH:
+      category: FISHING
+      display-name: "<gradient:#38bdf8:#818cf8>First Mythic Fish</gradient>"
+      achievement-text: "catch a <gradient:#38bdf8:#818cf8>Mythic Fish</gradient>"
+      icon: PUFFERFISH
+      enabled: true
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CUSTOM CATEGORIES — Add your own here
+# ─────────────────────────────────────────────────────────────────────────────
+custom:
+  # Example:
+  # FIRST_DIAMOND_ARMOR:
+  #   category: ITEMS
+  #   display-name: "<aqua>First Diamond Set</aqua>"
+  #   achievement-text: "obtain a full <aqua>Diamond armor set</aqua>"
+  #   icon: DIAMOND_CHESTPLATE
+  #   enabled: true

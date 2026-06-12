@@ -1,0 +1,77 @@
+name: DiscoveryCore
+version: '${project.version}'
+main: dev.discoverycore.DiscoveryCorePlugin
+api-version: '1.21'
+description: Server History and Hall of Fame system for Paper 1.21
+authors: [ DiscoveryCore ]
+
+softdepend:
+  - PlaceholderAPI
+  - Vault
+  - RarityCore
+  - MythicMobs
+  - Towny
+  - Essentials
+  - AuraSkills
+  - JobsReborn
+  - EvenMoreFish
+  - BankPlus
+  - CrazyCrates
+  - PlayerPoints
+  - QuickShop-Hikari
+  - PlayTime
+
+commands:
+  discovery:
+    description: DiscoveryCore main command
+    usage: /discovery [reload|force|info|export]
+    permission: discoverycore.use
+    aliases: [ disc ]
+  halloffame:
+    description: Hall of Fame main command
+    usage: /halloffame [reload|refresh|reset|info]
+    permission: discoverycore.use
+    aliases: [ hof ]
+
+permissions:
+  discoverycore.use:
+    description: Basic access to /discovery and /halloffame
+    default: true
+
+  discoverycore.admin:
+    description: Full admin access to DiscoveryCore
+    default: op
+    children:
+      discoverycore.admin.reload: true
+      discoverycore.admin.force: true
+      discoverycore.admin.export: true
+      discoverycore.admin.hof.refresh: true
+      discoverycore.admin.hof.reset: true
+
+  discoverycore.admin.reload:
+    description: Reload all DiscoveryCore config files
+    default: op
+
+  discoverycore.admin.force:
+    description: Force-record a discovery (/discovery force)
+    default: op
+
+  discoverycore.admin.export:
+    description: Export discoveries to YAML (/discovery export)
+    default: op
+
+  discoverycore.admin.hof.refresh:
+    description: Force-refresh leaderboards (/hof refresh)
+    default: op
+
+  discoverycore.admin.hof.reset:
+    description: Reset a leaderboard (/hof reset)
+    default: op
+
+  discoverycore.player.gui:
+    description: Open the discovery/hof GUI
+    default: true
+
+  discoverycore.player.info:
+    description: View discovery info in chat
+    default: true

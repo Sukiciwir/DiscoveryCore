@@ -1,0 +1,126 @@
+# DiscoveryCore — Messages
+# All text supports MiniMessage format: https://docs.advntr.dev/minimessage/format.html
+# Placeholders use {curly_brace} syntax.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# PREFIX
+# ─────────────────────────────────────────────────────────────────────────────
+prefix: "<dark_gray>[</dark_gray><gradient:#a78bfa:#60a5fa>DiscoveryCore</gradient><dark_gray>]</dark_gray> "
+
+# ─────────────────────────────────────────────────────────────────────────────
+# DISCOVERY BROADCASTS
+# ─────────────────────────────────────────────────────────────────────────────
+discovery:
+  # Chat broadcast when a discovery is made
+  # Placeholders: {player}, {achievement}, {category}, {object}
+  broadcast-chat: "<dark_gray>[</dark_gray><gradient:#38bdf8:#818cf8>Discovery</gradient><dark_gray>]</dark_gray> <white><bold>{player}</bold></white> <gray>became the first player to</gray> <aqua>{achievement}</aqua><gray>!</gray>"
+
+  # Action bar shown to the player who made the discovery
+  broadcast-actionbar: "<gradient:#38bdf8:#818cf8>⚡ First Discovery!</gradient> <white>{object}</white>"
+
+  # Title shown to the discovering player (only if title: true in config.yml)
+  broadcast-title: "<gradient:#38bdf8:#818cf8><bold>⚡ FIRST DISCOVERY</bold></gradient>"
+  broadcast-subtitle: "<white>{object}</white>"
+
+  # Sent to the player privately on personal first discovery (per-item)
+  player-first: "{prefix}<gold>You are the first to obtain</gold> <yellow>{object}</yellow><gold>!</gold>"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# HALL OF FAME BROADCASTS
+# ─────────────────────────────────────────────────────────────────────────────
+halloffame:
+  # Chat broadcast when #1 changes
+  # Placeholders: {player}, {previous}, {category}, {value}
+  record-change-chat: "<dark_gray>[</dark_gray><gradient:#fbbf24:#f97316>Hall of Fame</gradient><dark_gray>]</dark_gray> <white><bold>{player}</bold></white> <gray>surpassed</gray> <yellow>{previous}</yellow> <gray>and is now the</gray> <gold>{category}</gold><gray>!</gray>"
+  record-change-title: "<gradient:#fbbf24:#f97316><bold>HALL OF FAME</bold></gradient>"
+  record-change-subtitle: "<white>{player}</white> <gray>is now the</gray> <gold>{category}</gold>"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# COMMAND MESSAGES
+# ─────────────────────────────────────────────────────────────────────────────
+command:
+  no-permission: "{prefix}<red>You do not have permission to do that.</red>"
+  player-only: "{prefix}<red>This command can only be run by a player.</red>"
+  reload-success: "{prefix}<green>Configuration reloaded successfully.</green>"
+  export-success: "{prefix}<green>Discoveries exported to</green> <yellow>plugins/DiscoveryCore/data/discoveries_export.yml</yellow>"
+  export-fail: "{prefix}<red>Export failed — check console for details.</red>"
+  hof-refresh-start: "{prefix}<gray>Refreshing all leaderboards...</gray>"
+  hof-refresh-done: "{prefix}<green>All leaderboards refreshed.</green>"
+  hof-reset-confirm: "{prefix}<yellow>Leaderboard</yellow> <white>{category}</white> <yellow>has been reset.</yellow>"
+  discovery-force-success: "{prefix}<green>Discovery</green> <white>{type}</white> <green>recorded for</green> <yellow>{player}</yellow><green>.</green>"
+  discovery-force-already: "{prefix}<yellow>Discovery</yellow> <white>{type}</white> <yellow>is already recorded.</yellow>"
+  discovery-info-header: "{prefix}<gold>Discovery:</gold> <white>{type}</white>"
+  discovery-info-holder: "  <gray>Holder:</gray> <white>{player}</white>"
+  discovery-info-date: "  <gray>Date:</gray> <white>{date}</white>"
+  discovery-info-none: "{prefix}<gray>This discovery has not been made yet.</gray>"
+  unknown-category: "{prefix}<red>Unknown category:</red> <white>{input}</white>"
+  usage-discovery: "{prefix}<gray>Usage:</gray> <white>/discovery [reload|force <type> <player> [object]|info <type>|export]</white>"
+  usage-hof: "{prefix}<gray>Usage:</gray> <white>/hof [reload|refresh|reset <category>|info <category>]</white>"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# GUI STRINGS
+# ─────────────────────────────────────────────────────────────────────────────
+gui:
+  main-title: "<dark_gray>⚡</dark_gray> <gradient:#a78bfa:#60a5fa><bold>Server Legacy</bold></gradient>"
+  discoveries-button-name: "<gradient:#38bdf8:#818cf8><bold>⚡ Discoveries</bold></gradient>"
+  discoveries-button-lore:
+    - "<gray>View all first-ever discoveries</gray>"
+    - "<gray>made on this server.</gray>"
+    - ""
+    - "<dark_aqua>Click to browse</dark_aqua>"
+  hof-button-name: "<gradient:#fbbf24:#f97316><bold>🏆 Hall of Fame</bold></gradient>"
+  hof-button-lore:
+    - "<gray>View permanent leaderboards</gray>"
+    - "<gray>for all categories.</gray>"
+    - ""
+    - "<gold>Click to browse</gold>"
+  stats-button-name: "<gradient:#4ade80:#22d3ee><bold>📊 Statistics</bold></gradient>"
+  stats-button-lore:
+    - "<gray>View global server statistics.</gray>"
+    - ""
+    - "<green>Click to view</green>"
+
+  # Discovery list GUI
+  discovery-list-title: "<dark_gray>⚡</dark_gray> <gradient:#38bdf8:#818cf8><bold>Discoveries</bold></gradient>"
+  discovery-entry-name: "<white><bold>{object}</bold></white>"
+  discovery-entry-lore:
+    - "<gray>Category:</gray> <aqua>{category}</aqua>"
+    - "<gray>Type:</gray> <white>{type}</white>"
+    - "<gray>Discovered by:</gray> <yellow>{player}</yellow>"
+    - "<gray>Date:</gray> <white>{date}</white>"
+  discovery-none: "<gray>No discoveries recorded yet.</gray>"
+
+  # HoF menu GUI
+  hof-menu-title: "<dark_gray>🏆</dark_gray> <gradient:#fbbf24:#f97316><bold>Hall of Fame</bold></gradient>"
+  hof-category-lore:
+    - ""
+    - "<gray>#1:</gray> <yellow>{top_player}</yellow>"
+    - "<gray>Value:</gray> <white>{top_value}</white>"
+    - ""
+    - "<gold>Click to view leaderboard</gold>"
+  hof-unavailable-lore:
+    - ""
+    - "<red>Requires:</red> <gray>{hook}</gray>"
+    - "<dark_gray>Plugin not installed.</dark_gray>"
+
+  # HoF leaderboard GUI
+  hof-leaderboard-title: "<dark_gray>🏆</dark_gray> <gradient:#fbbf24:#f97316><bold>{category}</bold></gradient>"
+  hof-entry-name: "<white>#{rank} <bold>{player}</bold></white>"
+  hof-entry-lore:
+    - "<gray>Value:</gray> <yellow>{value}</yellow>"
+    - "<gray>Updated:</gray> <white>{updated}</white>"
+  hof-empty: "<gray>No data available yet.</gray>"
+  hof-back-button: "<red><bold>← Back</bold></red>"
+
+  # Statistics GUI
+  stats-title: "<dark_gray>📊</dark_gray> <gradient:#4ade80:#22d3ee><bold>Statistics</bold></gradient>"
+  stats-total-discoveries: "<gradient:#38bdf8:#818cf8><bold>Total Discoveries</bold></gradient>"
+  stats-unique-discoverers: "<gradient:#4ade80:#22d3ee><bold>Unique Discoverers</bold></gradient>"
+  stats-total-records: "<gradient:#fbbf24:#f97316><bold>Hall of Fame Records</bold></gradient>"
+  stats-categories: "<gradient:#a78bfa:#f472b6><bold>Active Categories</bold></gradient>"
+
+  # Navigation
+  page-prev: "<red><bold>◀ Previous</bold></red>"
+  page-next: "<green><bold>Next ▶</bold></green>"
+  page-info: "<gray>Page {page} / {total}</gray>"
+  back-button: "<red><bold>← Back</bold></red>"

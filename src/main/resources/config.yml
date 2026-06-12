@@ -1,0 +1,183 @@
+# DiscoveryCore — Main Configuration
+# Plugin version: ${project.version}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# STORAGE
+# ─────────────────────────────────────────────────────────────────────────────
+storage:
+  # SQLITE (recommended) | YAML
+  type: SQLITE
+  # Auto-migrate from YAML to SQLite on startup (renames YAML to .bak after)
+  auto-migrate: true
+
+# ─────────────────────────────────────────────────────────────────────────────
+# DISCOVERY SYSTEM
+# ─────────────────────────────────────────────────────────────────────────────
+discovery:
+  enabled: true
+  # Enable/disable individual categories
+  categories:
+    ITEMS: true
+    ECONOMY: true
+    FISHING: true
+    COMBAT: true
+    BOSSES: true
+    COLLECTIONS: true
+    TOWNS: true
+    NATIONS: true
+    PLAYTIME: true
+    SKILLS: true
+    CUSTOM: true
+
+# ─────────────────────────────────────────────────────────────────────────────
+# HALL OF FAME SYSTEM
+# ─────────────────────────────────────────────────────────────────────────────
+halloffame:
+  # How often to refresh leaderboards (minutes). Minimum: 1
+  refresh-interval-minutes: 5
+  # Max entries per leaderboard
+  entries-per-leaderboard: 10
+  # Broadcast when #1 changes
+  record-change-broadcast: true
+  # Minimum seconds between #1-change broadcasts per category (anti-spam)
+  record-change-cooldown-seconds: 300
+
+  # Per-category configuration
+  categories:
+    ECONOMY_BALANCE:
+      enabled: true
+      display-name: "<gold><bold>Richest Player</bold></gold>"
+      icon: GOLD_INGOT
+      required-hook: Vault
+    ECONOMY_BANK:
+      enabled: true
+      display-name: "<gold><bold>Highest Bank Balance</bold></gold>"
+      icon: CHEST
+      required-hook: BankPlus
+    ECONOMY_TRANSACTIONS:
+      enabled: true
+      display-name: "<yellow><bold>Most Transactions</bold></yellow>"
+      icon: EMERALD
+      required-hook: QuickShop-Hikari
+    FISHING_TOTAL:
+      enabled: true
+      display-name: "<aqua><bold>Most Fish Caught</bold></aqua>"
+      icon: COD
+      required-hook: ""
+    FISHING_LARGEST:
+      enabled: true
+      display-name: "<aqua><bold>Largest Fish</bold></aqua>"
+      icon: SALMON
+      required-hook: EvenMoreFish
+    FISHING_RAREST:
+      enabled: true
+      display-name: "<light_purple><bold>Most Rare Fish</bold></light_purple>"
+      icon: PUFFERFISH
+      required-hook: EvenMoreFish
+    COMBAT_KILLS:
+      enabled: true
+      display-name: "<red><bold>Most Kills</bold></red>"
+      icon: IRON_SWORD
+      required-hook: ""
+    COMBAT_DEATHS:
+      enabled: true
+      display-name: "<gray><bold>Most Deaths</bold></gray>"
+      icon: SKELETON_SKULL
+      required-hook: ""
+    COMBAT_BOSS_KILLS:
+      enabled: true
+      display-name: "<dark_red><bold>Most Boss Kills</bold></dark_red>"
+      icon: WITHER_SKELETON_SKULL
+      required-hook: ""
+    COLLECTION_MYTHIC:
+      enabled: true
+      display-name: "<light_purple><bold>Most Mythic Items</bold></light_purple>"
+      icon: AMETHYST_SHARD
+      required-hook: RarityCore
+    COLLECTION_COMPLETION:
+      enabled: true
+      display-name: "<green><bold>Highest Collection %</bold></green>"
+      icon: BOOK
+      required-hook: RarityCore
+    TOWNY_TOWN_SIZE:
+      enabled: true
+      display-name: "<yellow><bold>Largest Town</bold></yellow>"
+      icon: OAK_DOOR
+      required-hook: Towny
+    TOWNY_NATION_SIZE:
+      enabled: true
+      display-name: "<gold><bold>Largest Nation</bold></gold>"
+      icon: BEACON
+      required-hook: Towny
+    TOWNY_RESIDENTS:
+      enabled: true
+      display-name: "<green><bold>Most Residents</bold></green>"
+      icon: PLAYER_HEAD
+      required-hook: Towny
+    PLAYTIME:
+      enabled: true
+      display-name: "<green><bold>Highest Playtime</bold></green>"
+      icon: CLOCK
+      required-hook: ""
+    SKILLS_AURA:
+      enabled: true
+      display-name: "<light_purple><bold>AuraSkills Level</bold></light_purple>"
+      icon: EXPERIENCE_BOTTLE
+      required-hook: AuraSkills
+    SKILLS_JOBS:
+      enabled: true
+      display-name: "<yellow><bold>Jobs Total Level</bold></yellow>"
+      icon: DIAMOND_PICKAXE
+      required-hook: JobsReborn
+
+# ─────────────────────────────────────────────────────────────────────────────
+# BROADCAST SYSTEM
+# ─────────────────────────────────────────────────────────────────────────────
+broadcast:
+  discovery:
+    enabled: true
+    chat: true
+    title: false
+    subtitle: false
+    actionbar: true
+    # Bukkit sound name (leave empty to disable)
+    sound: "ENTITY_PLAYER_LEVELUP"
+    sound-volume: 1.0
+    sound-pitch: 1.2
+    # Fade/stay/fadeout in ticks for title
+    title-fade-in: 10
+    title-stay: 60
+    title-fade-out: 20
+
+  halloffame:
+    enabled: true
+    chat: true
+    title: true
+    subtitle: true
+    actionbar: false
+    sound: "UI_TOAST_CHALLENGE_COMPLETE"
+    sound-volume: 1.0
+    sound-pitch: 1.0
+    title-fade-in: 10
+    title-stay: 80
+    title-fade-out: 20
+
+# ─────────────────────────────────────────────────────────────────────────────
+# GUI
+# ─────────────────────────────────────────────────────────────────────────────
+gui:
+  # Border material for all GUIs (must be a valid Bukkit Material name)
+  border-material: BLACK_STAINED_GLASS_PANE
+  # Show player heads in leaderboards (requires SkullMeta)
+  show-skulls: true
+
+# ─────────────────────────────────────────────────────────────────────────────
+# PERFORMANCE
+# ─────────────────────────────────────────────────────────────────────────────
+performance:
+  # Refresh leaderboards asynchronously (recommended: true)
+  async-refresh: true
+  # Max offline players scanned per leaderboard refresh (0 = unlimited)
+  max-player-scan: 0
+  # Log performance warnings if refresh takes longer than X ms
+  refresh-warn-ms: 500
