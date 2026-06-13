@@ -1,5 +1,5 @@
 name: DiscoveryCore
-version: '1.0.1'
+version: '1.0.2'
 main: dev.discoverycore.DiscoveryCorePlugin
 api-version: '1.21'
 description: Server History and Hall of Fame system for Paper 1.21

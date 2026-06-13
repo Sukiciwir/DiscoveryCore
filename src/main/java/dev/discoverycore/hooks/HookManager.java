@@ -66,6 +66,8 @@ public final class HookManager {
 
     public void unload() {
         if (placeholderAPI != null) placeholderAPI.unload();
+        if (theosis != null) theosis.saveData();
+        if (evenMoreFish != null) evenMoreFish.saveData();
     }
 
     // ─── Individual loaders ───────────────────────────────────────────────────

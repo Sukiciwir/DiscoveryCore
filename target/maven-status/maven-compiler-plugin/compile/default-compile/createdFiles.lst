@@ -1,9 +1,12 @@
 dev\discoverycore\hooks\RarityCoreHook.class
 dev\discoverycore\hooks\QuickShopHikariHook.class
 dev\discoverycore\hooks\PlayerPointsHook.class
+dev\discoverycore\hooks\TheosisHook$TheosisBossKillProvider.class
 dev\discoverycore\broadcast\BroadcastManager.class
 dev\discoverycore\halloffame\HofCategory.class
+dev\discoverycore\hooks\TheosisHook.class
 dev\discoverycore\hooks\TownyHook$NationSizeProvider.class
+dev\discoverycore\hooks\EvenMoreFishHook$1.class
 dev\discoverycore\api\DiscoveryCoreAPI$HallOfFameAPIImpl.class
 dev\discoverycore\hooks\RarityCoreHook$CompletionProvider.class
 dev\discoverycore\gui\HofMenuGUI.class
@@ -26,6 +29,7 @@ dev\discoverycore\discovery\DiscoveryCategory.class
 dev\discoverycore\halloffame\HofLeaderboard.class
 dev\discoverycore\halloffame\HofManager.class
 dev\discoverycore\config\MainConfig.class
+dev\discoverycore\hooks\EvenMoreFishHook$2.class
 dev\discoverycore\config\MessageConfig.class
 dev\discoverycore\hooks\TownyHook$ResidentProvider.class
 dev\discoverycore\hooks\BankPlusHook.class
@@ -42,6 +46,7 @@ dev\discoverycore\hooks\TownyHook.class
 dev\discoverycore\halloffame\providers\PlaytimeProvider.class
 dev\discoverycore\halloffame\HofDataProvider.class
 dev\discoverycore\config\MainConfig$HofCategoryConfig.class
+dev\discoverycore\hooks\EvenMoreFishHook$3.class
 dev\discoverycore\gui\GuiBase.class
 dev\discoverycore\discovery\DiscoveryListener.class
 dev\discoverycore\storage\SqliteBackend.class

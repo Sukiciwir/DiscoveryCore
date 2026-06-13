@@ -44,6 +44,42 @@ public class TheosisHook implements Listener {
                 HofCategory.COMBAT_BOSS_KILLS,
                 new TheosisBossKillProvider()
         );
+
+        loadData();
+    }
+
+    public void loadData() {
+        java.io.File file = new java.io.File(plugin.getDataFolder(), "data/theosis_stats.yml");
+        if (!file.exists()) return;
+        org.bukkit.configuration.file.FileConfiguration config = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file);
+        
+        org.bukkit.configuration.ConfigurationSection section = config.getConfigurationSection("boss_kills");
+        if (section != null) {
+            for (String key : section.getKeys(false)) {
+                try {
+                    UUID uuid = UUID.fromString(key);
+                    int kills = section.getInt(key);
+                    bossKills.put(uuid, kills);
+                } catch (IllegalArgumentException ignored) {}
+            }
+        }
+    }
+
+    public void saveData() {
+        java.io.File file = new java.io.File(plugin.getDataFolder(), "data/theosis_stats.yml");
+        file.getParentFile().mkdirs();
+        org.bukkit.configuration.file.FileConfiguration config = new org.bukkit.configuration.file.YamlConfiguration();
+        
+        org.bukkit.configuration.ConfigurationSection section = config.createSection("boss_kills");
+        for (Map.Entry<UUID, Integer> entry : bossKills.entrySet()) {
+            section.set(entry.getKey().toString(), entry.getValue());
+        }
+        
+        try {
+            config.save(file);
+        } catch (java.io.IOException e) {
+            plugin.getLogger().severe("[TheosisHook] Failed to save stats: " + e.getMessage());
+        }
     }
 
     @EventHandler
@@ -91,11 +127,14 @@ public class TheosisHook implements Listener {
 
                         entries.add(
                                 new HofEntry(
+                                        0,
                                         entry.getKey(),
                                         player.getName() != null
                                                 ? player.getName()
                                                 : "Unknown",
-                                        entry.getValue()
+                                        entry.getValue(),
+                                        entry.getValue() + " kills",
+                                        System.currentTimeMillis()
                                 )
                         );
                     });

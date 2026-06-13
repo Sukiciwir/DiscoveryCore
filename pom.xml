@@ -6,7 +6,7 @@
 
     <groupId>dev.discoverycore</groupId>
     <artifactId>DiscoveryCore</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <packaging>jar</packaging>
 
     <name>DiscoveryCore</name>
@@ -160,7 +160,14 @@
             <groupId>kinkin.theosis</groupId>
             <artifactId>Theosis</artifactId>
             <version>0.8.7</version>
-            <scope>system</scope>
+            <scope>provided</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>com.oheers.fish</groupId>
+            <artifactId>EvenMoreFish</artifactId>
+            <version>2.3.4</version>
             <scope>provided</scope>
             <optional>true</optional>
         </dependency>
