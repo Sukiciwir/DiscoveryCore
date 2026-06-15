@@ -1,5 +1,5 @@
 name: DiscoveryCore
-version: '1.0.2'
+version: '2.0'
 main: dev.discoverycore.DiscoveryCorePlugin
 api-version: '1.21'
 description: Server History and Hall of Fame system for Paper 1.21
@@ -13,7 +13,8 @@ softdepend:
   - Towny
   - Essentials
   - AuraSkills
-  - JobsReborn
+  - Jobs
+  - Theosis
   - EvenMoreFish
   - BankPlus
   - CrazyCrates

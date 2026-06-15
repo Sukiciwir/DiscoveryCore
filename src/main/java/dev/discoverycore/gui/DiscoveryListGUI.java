@@ -105,8 +105,13 @@ public final class DiscoveryListGUI extends GuiBase {
                 .replace("{date}",     entry.getFormattedDate()))
                 .toList();
 
+        String title = entry.getDiscoveryObject();
+        if (title == null || title.equalsIgnoreCase("Unknown")) {
+            title = entry.getDiscoveryType();
+        }
+
         return buildItem(icon,
-                messages.get("gui.discovery-entry-name", "object", entry.getDiscoveryObject()),
+                messages.get("gui.discovery-entry-name", "object", title),
                 lore);
     }
 

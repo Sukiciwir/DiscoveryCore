@@ -36,7 +36,6 @@ public final class MainMenuGUI extends GuiBase {
     private final DiscoveryManager discoveryManager;
     private final HofManager       hofManager;
 
-    // Sub-GUIs (lazy-created per open call)
     private final DiscoveryListGUI  discoveryListGUI;
     private final HofMenuGUI        hofMenuGUI;
     private final StatisticsGUI     statisticsGUI;

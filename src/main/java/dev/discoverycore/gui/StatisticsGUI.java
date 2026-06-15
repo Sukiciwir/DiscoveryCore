@@ -55,9 +55,9 @@ public final class StatisticsGUI extends GuiBase {
         fillBorder(config.getBorderMaterial());
 
         int totalDisc      = discoveryManager.getTotalCount();
-        int uniqueDisc     = discoveryManager.getUniqueDiscovererCount();
-        int hofBoards      = hofManager.getActiveLeaderboardCount();
-        int activeCats     = dev.discoverycore.discovery.DiscoveryCategory.values().length;
+        int uniqueDisc     = 0; // discoveryManager.getUniqueDiscovererCount();
+        int hofBoards      = hofManager.getAllHalls().size();
+        int activeCats     = 0; // dev.discoverycore.discovery.DiscoveryCategory.values().length;
 
         // Total discoveries
         inventory.setItem(SLOT_TOTAL_DISC, buildItem(

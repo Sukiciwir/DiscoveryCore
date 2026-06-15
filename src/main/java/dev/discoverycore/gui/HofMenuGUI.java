@@ -2,49 +2,44 @@ package dev.discoverycore.gui;
 
 import dev.discoverycore.config.MainConfig;
 import dev.discoverycore.config.MessageConfig;
-import dev.discoverycore.halloffame.HofCategory;
-import dev.discoverycore.halloffame.HofEntry;
-import dev.discoverycore.halloffame.HofLeaderboard;
 import dev.discoverycore.halloffame.HofManager;
-import org.bukkit.Bukkit;
+import dev.discoverycore.halloffame.MuseumHall;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Hall of Fame category picker GUI.
- *
- * <p>Shows all built-in HoF categories in a 54-slot chest.
- * Greyed out if the required plugin is not available.
+ * Lists all active Museum Halls.
+ * Clicking a Hall opens the HallDetailGUI.
  */
 public final class HofMenuGUI extends GuiBase {
 
-    private static final int SLOT_BACK = 49;
-
-    private final MainConfig    config;
+    private final MainConfig config;
     private final MessageConfig messages;
-    private final HofManager    hofManager;
+    private final HofManager hofManager;
+    private final HallDetailGUI hallDetailGUI;
 
-    private final HofLeaderboardGUI leaderboardGUI;
+    // Slot mappings
+    private final List<String> hallKeys = new ArrayList<>();
 
     public HofMenuGUI(
             @NotNull MainConfig config,
             @NotNull MessageConfig messages,
             @NotNull HofManager hofManager) {
-        this.config         = config;
-        this.messages       = messages;
-        this.hofManager     = hofManager;
-        this.leaderboardGUI = new HofLeaderboardGUI(config, messages, hofManager);
+        this.config = config;
+        this.messages = messages;
+        this.hofManager = hofManager;
+        this.hallDetailGUI = new HallDetailGUI(config, messages);
     }
 
     public void open(@NotNull Player player) {
-        createInventory(54, messages.get("gui.hof-menu-title"));
+        // Standard 54 slot GUI
+        createInventory(54, "Museum Halls");
         fill();
         player.openInventory(inventory);
     }
@@ -52,93 +47,56 @@ public final class HofMenuGUI extends GuiBase {
     private void fill() {
         fillBorder(config.getBorderMaterial());
 
-        // Place category buttons in slots 10-43 (inner 4 rows × 7 cols)
-        HofCategory[] cats = HofCategory.values();
-        int[] slots = innerSlots();
-        int slotIdx = 0;
+        hallKeys.clear();
+        int[] slots = {20, 21, 22, 23, 24, 29, 30, 31, 32, 33};
+        int i = 0;
 
-        for (HofCategory cat : cats) {
-            if (slotIdx >= slots.length) break;
-            MainConfig.HofCategoryConfig catCfg = config.getHofCategoryConfig(cat);
-            if (!catCfg.enabled()) continue;
+        for (MuseumHall hall : hofManager.getAllHalls()) {
+            if (i >= slots.length) break;
+            
+            hallKeys.add(hall.getHallId());
+            
+            Material icon = switch (hall.getHallId()) {
+                case "DISCOVERY_HALL" -> Material.COMPASS;
+                case "COMBAT_HALL"    -> Material.NETHERITE_SWORD;
+                case "WEALTH_HALL"    -> Material.GOLD_INGOT;
+                case "MERCHANT_HALL"  -> Material.EMERALD;
+                case "SKILLS_HALL"    -> Material.ENCHANTED_BOOK;
+                case "FISHING_HALL"   -> Material.FISHING_ROD;
+                case "TOWN_HALL"      -> Material.BEACON;
+                case "RELIC_HALL"     -> Material.DRAGON_EGG;
+                default -> Material.BOOK;
+            };
 
-            HofLeaderboard board = hofManager.getLeaderboard(cat);
-            boolean available = board != null && board.hasProvider();
+            List<String> lore = new ArrayList<>();
+            lore.add("<gray>Click to view the top</gray>");
+            lore.add("<gray>entries in this hall.</gray>");
 
-            inventory.setItem(slots[slotIdx++], buildCategoryButton(cat, catCfg, board, available));
+            inventory.setItem(slots[i], buildItem(icon, "<aqua>" + hall.getDisplayName() + "</aqua>", lore));
+            i++;
         }
-
-        // Back button
-        inventory.setItem(SLOT_BACK, buildItem(Material.OAK_DOOR,
-                messages.get("gui.back-button")));
     }
 
-    private ItemStack buildCategoryButton(
-            @NotNull HofCategory cat,
-            @NotNull MainConfig.HofCategoryConfig catCfg,
-            @Nullable HofLeaderboard board,
-            boolean available) {
-
-        Material icon = available ? catCfg.icon() : Material.BARRIER;
-        List<String> lore = new ArrayList<>();
-
-        if (available && board != null) {
-            HofEntry top = board.getTop();
-            String topPlayer = top != null ? top.getPlayerName() : "<gray>—";
-            String topValue  = top != null ? top.getFormattedValue() : "—";
-
-            for (String line : messages.getList("gui.hof-category-lore")) {
-                lore.add(line.replace("{top_player}", topPlayer)
-                             .replace("{top_value}", topValue));
-            }
-        } else {
-            String req = catCfg.requiredHook().isEmpty() ? cat.getRequiredPlugin() : catCfg.requiredHook();
-            for (String line : messages.getList("gui.hof-unavailable-lore")) {
-                lore.add(line.replace("{hook}", req != null ? req : "Unknown"));
+    public void handleClick(int slot, Player player) {
+        int[] slots = {20, 21, 22, 23, 24, 29, 30, 31, 32, 33};
+        int index = -1;
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == slot) {
+                index = i;
+                break;
             }
         }
 
-        return buildItem(icon, catCfg.displayName(), lore);
-    }
-
-    // ─── Click handling ───────────────────────────────────────────────────────
-
-    public boolean handleClick(int slot, Player player, MainMenuGUI mainMenu) {
-        if (slot == SLOT_BACK) {
-            mainMenu.open(player);
-            return true;
-        }
-
-        // Map slot back to a category
-        int[] slots = innerSlots();
-        HofCategory[] cats = HofCategory.values();
-        int slotIdx = 0;
-
-        for (HofCategory cat : cats) {
-            MainConfig.HofCategoryConfig catCfg = config.getHofCategoryConfig(cat);
-            if (!catCfg.enabled()) continue;
-            if (slotIdx < slots.length && slots[slotIdx] == slot) {
-                HofLeaderboard board = hofManager.getLeaderboard(cat);
-                if (board != null && board.hasProvider()) {
-                    leaderboardGUI.open(player, cat, this);
-                    return true;
-                }
-            }
-            slotIdx++;
-        }
-        return false;
-    }
-
-    /** 28 inner slots (rows 1-4, cols 1-7, skipping borders). */
-    private int[] innerSlots() {
-        List<Integer> s = new ArrayList<>();
-        for (int row = 1; row <= 4; row++) {
-            for (int col = 1; col <= 7; col++) {
-                s.add(row * 9 + col);
+        if (index >= 0 && index < hallKeys.size()) {
+            String hallKey = hallKeys.get(index);
+            MuseumHall hall = hofManager.getHall(hallKey);
+            if (hall != null) {
+                hallDetailGUI.open(player, hall);
             }
         }
-        return s.stream().mapToInt(Integer::intValue).toArray();
     }
-
-    public HofLeaderboardGUI getLeaderboardGUI() { return leaderboardGUI; }
+    
+    public HallDetailGUI getHallDetailGUI() {
+        return hallDetailGUI;
+    }
 }

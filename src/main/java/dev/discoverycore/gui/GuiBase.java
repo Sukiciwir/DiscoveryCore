@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -69,6 +70,24 @@ public abstract class GuiBase implements InventoryHolder {
     /** Convenience: single-line name, no lore. */
     protected ItemStack buildItem(@NotNull Material material, @NotNull String nameMM) {
         return buildItem(material, nameMM, List.of());
+    }
+
+    /**
+     * Build a player skull item.
+     */
+    protected ItemStack buildSkull(
+            @NotNull java.util.UUID ownerUuid,
+            @NotNull String nameMM,
+            @NotNull List<String> loreMM) {
+
+        ItemStack item = new ItemStack(Material.PLAYER_HEAD);
+        org.bukkit.inventory.meta.SkullMeta meta = (org.bukkit.inventory.meta.SkullMeta) item.getItemMeta();
+        meta.displayName(MM.deserialize(nameMM));
+        meta.lore(loreMM.stream().map(MM::deserialize).toList());
+        OfflinePlayer owner = Bukkit.getOfflinePlayer(ownerUuid);
+        meta.setOwningPlayer(owner);
+        item.setItemMeta(meta);
+        return item;
     }
 
     /**

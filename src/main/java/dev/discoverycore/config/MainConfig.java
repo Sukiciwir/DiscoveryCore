@@ -1,22 +1,18 @@
 package dev.discoverycore.config;
 
-import dev.discoverycore.halloffame.HofCategory;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.EnumMap;
-import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
 
 /**
  * Typed wrapper around {@code config.yml}.
- *
- * <p>All config values are cached after {@link #reload(FileConfiguration)} is called.
  */
 public final class MainConfig {
 
@@ -34,7 +30,7 @@ public final class MainConfig {
     private boolean hofRecordChangeBroadcast;
     private int     hofRecordChangeCooldownSeconds;
 
-    private final Map<HofCategory, HofCategoryConfig> hofCategoryConfigs = new EnumMap<>(HofCategory.class);
+    private final Map<String, HofCategoryConfig> hofCategoryConfigs = new HashMap<>();
 
     // ─── Broadcast ────────────────────────────────────────────────────────────
     private BroadcastConfig discoveryBroadcast;
@@ -55,8 +51,6 @@ public final class MainConfig {
         this.log = log;
     }
 
-    // ─── Reload ───────────────────────────────────────────────────────────────
-
     public void reload(@NotNull FileConfiguration cfg) {
         // Storage
         storageType = cfg.getString("storage.type", "SQLITE").toUpperCase();
@@ -64,9 +58,6 @@ public final class MainConfig {
 
         // Discovery
         discoveryEnabled = cfg.getBoolean("discovery.enabled", true);
-        enabledDiscoveryCategories = EnumSet.noneOf(dev.discoverycore.discovery.DiscoveryCategory.class)
-                .getClass().cast(EnumSet.allOf(dev.discoverycore.discovery.DiscoveryCategory.class));
-        // We use a simple String set for loose coupling
         enabledDiscoveryCategories = new java.util.HashSet<>();
         ConfigurationSection catSection = cfg.getConfigurationSection("discovery.categories");
         if (catSection != null) {
@@ -74,11 +65,6 @@ public final class MainConfig {
                 if (catSection.getBoolean(key, true)) {
                     enabledDiscoveryCategories.add(key.toUpperCase());
                 }
-            }
-        } else {
-            for (dev.discoverycore.discovery.DiscoveryCategory c :
-                    dev.discoverycore.discovery.DiscoveryCategory.values()) {
-                enabledDiscoveryCategories.add(c.name());
             }
         }
 
@@ -90,26 +76,20 @@ public final class MainConfig {
 
         hofCategoryConfigs.clear();
         ConfigurationSection hofCatSec = cfg.getConfigurationSection("halloffame.categories");
-        for (HofCategory cat : HofCategory.values()) {
-            String key = cat.name();
-            boolean enabled       = true;
-            String  displayName   = cat.getDefaultDisplayName();
-            Material icon         = cat.getDefaultIcon();
-            String  requiredHook  = cat.getRequiredPlugin() != null ? cat.getRequiredPlugin() : "";
-
-            if (hofCatSec != null && hofCatSec.isConfigurationSection(key)) {
+        if (hofCatSec != null) {
+            for (String key : hofCatSec.getKeys(false)) {
                 ConfigurationSection cs = hofCatSec.getConfigurationSection(key);
-                enabled     = cs.getBoolean("enabled", true);
-                displayName = cs.getString("display-name", displayName);
-                requiredHook = cs.getString("required-hook", requiredHook);
+                boolean enabled = cs.getBoolean("enabled", true);
+                String displayName = cs.getString("display-name", key);
+                String requiredHook = cs.getString("required-hook", "");
+                Material icon = Material.PAPER;
                 String matName = cs.getString("icon", "");
                 if (!matName.isEmpty()) {
                     Material m = Material.matchMaterial(matName);
                     if (m != null) icon = m;
                 }
+                hofCategoryConfigs.put(key.toUpperCase(), new HofCategoryConfig(enabled, displayName, icon, requiredHook));
             }
-
-            hofCategoryConfigs.put(cat, new HofCategoryConfig(enabled, displayName, icon, requiredHook));
         }
 
         // Broadcast
@@ -151,16 +131,16 @@ public final class MainConfig {
     public boolean isAutoMigrate()    { return autoMigrate; }
     public boolean isDiscoveryEnabled() { return discoveryEnabled; }
     public Set<String> getEnabledDiscoveryCategories() { return enabledDiscoveryCategories; }
-    public boolean isCategoryEnabled(dev.discoverycore.discovery.DiscoveryCategory cat) {
-        return discoveryEnabled && enabledDiscoveryCategories.contains(cat.name());
+    public boolean isCategoryEnabled(String catName) {
+        return discoveryEnabled && enabledDiscoveryCategories.contains(catName.toUpperCase());
     }
     public int  getHofRefreshIntervalMinutes()      { return hofRefreshIntervalMinutes; }
     public int  getHofEntriesPerLeaderboard()       { return hofEntriesPerLeaderboard; }
     public boolean isHofRecordChangeBroadcast()     { return hofRecordChangeBroadcast; }
     public int  getHofRecordChangeCooldownSeconds() { return hofRecordChangeCooldownSeconds; }
-    public Map<HofCategory, HofCategoryConfig> getHofCategoryConfigs() { return hofCategoryConfigs; }
-    public HofCategoryConfig getHofCategoryConfig(HofCategory cat) {
-        return hofCategoryConfigs.getOrDefault(cat, new HofCategoryConfig(true, cat.getDefaultDisplayName(), cat.getDefaultIcon(), ""));
+    public Map<String, HofCategoryConfig> getHofCategoryConfigs() { return hofCategoryConfigs; }
+    public HofCategoryConfig getHofCategoryConfig(String key) {
+        return hofCategoryConfigs.getOrDefault(key.toUpperCase(), new HofCategoryConfig(true, key, Material.PAPER, ""));
     }
     public BroadcastConfig getDiscoveryBroadcast() { return discoveryBroadcast; }
     public BroadcastConfig getHofBroadcast()       { return hofBroadcast; }

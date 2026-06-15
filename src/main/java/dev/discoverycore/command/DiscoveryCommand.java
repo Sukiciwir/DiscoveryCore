@@ -119,10 +119,11 @@ public final class DiscoveryCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        Optional<DiscoveryEntry> result = discoveryManager.tryRecord(
-                op.getUniqueId(), playerName,
-                dev.discoverycore.discovery.DiscoveryCategory.CUSTOM,
-                typeKey, object, object, typeKey);
+        Optional<DiscoveryEntry> result = discoveryManager.builder(typeKey)
+                .player(op.getUniqueId(), playerName)
+                .category(dev.discoverycore.discovery.DiscoveryCategory.CUSTOM)
+                .object(object)
+                .record();
 
         if (result.isPresent()) {
             sender.sendMessage(MM.deserialize(messages.get("command.discovery-force-success",
@@ -171,7 +172,7 @@ public final class DiscoveryCommand implements CommandExecutor, TabCompleter {
                 for (DiscoveryEntry e : all) {
                     String path = "discoveries." + e.getTypeKey();
                     yml.set(path + ".player",    e.getPlayerName());
-                    yml.set(path + ".category",  e.getCategory().name());
+                    yml.set(path + ".category",  e.getCategory().getId());
                     yml.set(path + ".object",    e.getDiscoveryObject());
                     yml.set(path + ".date",      e.getFormattedDate());
                     yml.set(path + ".timestamp", e.getTimestamp());

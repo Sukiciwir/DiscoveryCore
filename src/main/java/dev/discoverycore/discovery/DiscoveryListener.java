@@ -53,11 +53,11 @@ public final class DiscoveryListener implements Listener {
         EntityType type = event.getEntityType();
         switch (type) {
             case ENDER_DRAGON ->
-                manager.tryRecord(killer.getUniqueId(), killer.getName(), "FIRST_DRAGON_KILL");
+                manager.builder("FIRST_DRAGON_KILL").player(killer.getUniqueId(), killer.getName()).record();
             case WITHER ->
-                manager.tryRecord(killer.getUniqueId(), killer.getName(), "FIRST_WITHER_KILL");
+                manager.builder("FIRST_WITHER_KILL").player(killer.getUniqueId(), killer.getName()).record();
             case ELDER_GUARDIAN ->
-                manager.tryRecord(killer.getUniqueId(), killer.getName(), "FIRST_ELDER_GUARDIAN_KILL");
+                manager.builder("FIRST_ELDER_GUARDIAN_KILL").player(killer.getUniqueId(), killer.getName()).record();
             default -> {}
         }
     }
@@ -70,9 +70,9 @@ public final class DiscoveryListener implements Listener {
         String worldEnv = player.getWorld().getEnvironment().name();
         switch (worldEnv) {
             case "NETHER" ->
-                manager.tryRecord(player.getUniqueId(), player.getName(), "FIRST_NETHER_ENTER");
+                manager.builder("FIRST_NETHER_ENTER").player(player.getUniqueId(), player.getName()).record();
             case "THE_END" ->
-                manager.tryRecord(player.getUniqueId(), player.getName(), "FIRST_END_ENTER");
+                manager.builder("FIRST_END_ENTER").player(player.getUniqueId(), player.getName()).record();
             default -> {}
         }
     }
@@ -95,7 +95,7 @@ public final class DiscoveryListener implements Listener {
         }).allMatch(item -> item != null && NETHERITE_ARMOR.contains(item.getType()));
 
         if (fullSet) {
-            manager.tryRecord(player.getUniqueId(), player.getName(), "FIRST_NETHERITE_ARMOR");
+            manager.builder("FIRST_NETHERITE_ARMOR").player(player.getUniqueId(), player.getName()).record();
         }
     }
 

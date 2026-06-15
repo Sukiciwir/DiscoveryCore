@@ -3,8 +3,8 @@ package dev.discoverycore.broadcast;
 import dev.discoverycore.config.MainConfig;
 import dev.discoverycore.config.MessageConfig;
 import dev.discoverycore.discovery.DiscoveryEntry;
-import dev.discoverycore.halloffame.HofCategory;
-import dev.discoverycore.halloffame.HofEntry;
+// import dev.discoverycore.halloffame.HofCategory;
+// import dev.discoverycore.halloffame.HofEntry;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.title.Title;
@@ -90,10 +90,7 @@ public final class BroadcastManager {
 
     // ─── HoF Record Change Broadcast ─────────────────────────────────────────
 
-    /**
-     * Broadcast a Hall of Fame #1 change.
-     * Respects the per-category cooldown.
-     */
+    /*
     public void broadcastHofChange(
             @NotNull HofEntry newTop,
             @NotNull HofCategory category,
@@ -128,6 +125,7 @@ public final class BroadcastManager {
             playSound(p, cfg.sound(), cfg.soundVolume(), cfg.soundPitch());
         }
     }
+    */
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
 

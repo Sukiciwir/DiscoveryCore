@@ -60,16 +60,17 @@ public final class GUIListener implements Listener {
             gui.handleClick(slot, player, mainMenuGUI);
             return;
         }
-        if (holder instanceof HofMenuGUI gui) {
+
+        if (holder instanceof StatisticsGUI gui) {
             gui.handleClick(slot, player, mainMenuGUI);
             return;
         }
-        if (holder instanceof HofLeaderboardGUI gui) {
+        if (holder instanceof HofMenuGUI gui) {
             gui.handleClick(slot, player);
             return;
         }
-        if (holder instanceof StatisticsGUI gui) {
-            gui.handleClick(slot, player, mainMenuGUI);
+        if (holder instanceof HallDetailGUI gui) {
+            gui.handleClick(slot, player);
         }
     }
 }

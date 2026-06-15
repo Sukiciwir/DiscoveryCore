@@ -123,26 +123,22 @@ public final class CrazyCratesHook implements Listener {
             if (player == null) return;
 
             // ── First crate ever opened ────────────────────────────────────
-            discoveryManager.tryRecord(
-                    player.getUniqueId(), player.getName(),
-                    DiscoveryCategory.CUSTOM,
-                    "First Crate Opening",
-                    "Crate",
-                    "open their first crate",
-                    "FIRST_CRATE_OPEN");
+            discoveryManager.builder("FIRST_CRATE_OPEN")
+                    .player(player.getUniqueId(), player.getName())
+                    .category(DiscoveryCategory.CUSTOM)
+                    .object("Crate")
+                    .record();
 
             // ── First win of this specific prize ───────────────────────────
             if (prizeName != null && !prizeName.isBlank()) {
                 String safeKey = "FIRST_CRATE_PRIZE:" + prizeName.toUpperCase()
                         .replaceAll("[^A-Z0-9_]", "_");
 
-                discoveryManager.tryRecord(
-                        player.getUniqueId(), player.getName(),
-                        DiscoveryCategory.ITEMS,
-                        "First Crate Prize: " + prizeName,
-                        prizeName,
-                        "win <yellow>" + prizeName + "</yellow> from a crate",
-                        safeKey);
+                discoveryManager.builder(safeKey)
+                        .player(player.getUniqueId(), player.getName())
+                        .category(DiscoveryCategory.ITEM)
+                        .object(prizeName)
+                        .record();
             }
 
         } catch (Throwable e) {

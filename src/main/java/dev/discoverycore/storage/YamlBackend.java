@@ -72,7 +72,7 @@ public final class YamlBackend implements StorageBackend {
         String path = "discoveries." + entry.getTypeKey();
         yaml.set(path + ".player-uuid",  entry.getPlayerUuid().toString());
         yaml.set(path + ".player-name",  entry.getPlayerName());
-        yaml.set(path + ".category",     entry.getCategory().name());
+        yaml.set(path + ".category",     entry.getCategory().getId());
         yaml.set(path + ".type",         entry.getDiscoveryType());
         yaml.set(path + ".object",       entry.getDiscoveryObject());
         yaml.set(path + ".achievement",  entry.getAchievementText());
@@ -110,7 +110,7 @@ public final class YamlBackend implements StorageBackend {
             String           ach     = s.getString("achievement", object);
             LocalDate        date    = LocalDate.parse(s.getString("date", LocalDate.now().toString()));
             long             ts      = s.getLong("timestamp", System.currentTimeMillis());
-            return new DiscoveryEntry(typeKey, uuid, name, cat, type, object, ach, date, ts);
+            return new DiscoveryEntry(typeKey, uuid, name, cat, dev.discoverycore.discovery.DiscoveryRarity.COMMON, 1, null, "UNKNOWN", java.util.List.of(), type, object, ach, null, date, ts, new dev.discoverycore.discovery.DiscoveryContext(-1, "UNKNOWN", "UNKNOWN", "UNKNOWN"), null, 0, 0, 0, java.util.List.of(), "{}");
         } catch (Exception e) {
             log.warning("[Storage] Skipping malformed YAML entry '" + typeKey + "': " + e.getMessage());
             return null;

@@ -1,106 +1,59 @@
 package dev.discoverycore.hooks;
 
-import dev.discoverycore.halloffame.HofCategory;
-import dev.discoverycore.halloffame.HofDataProvider;
-import dev.discoverycore.halloffame.HofEntry;
-import dev.discoverycore.halloffame.HofManager;
 import com.palmergames.bukkit.towny.TownyAPI;
 import com.palmergames.bukkit.towny.object.Nation;
 import com.palmergames.bukkit.towny.object.Town;
+import dev.discoverycore.DiscoveryCorePlugin;
+import dev.discoverycore.halloffame.HallEntry;
+import dev.discoverycore.halloffame.halls.TownHallManager;
 import org.bukkit.Bukkit;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
-/**
- * Towny integration — provides leaderboards for:
- * <ul>
- *   <li>{@code TOWNY_TOWN_SIZE} — town block count</li>
- *   <li>{@code TOWNY_NATION_SIZE} — nation town count</li>
- *   <li>{@code TOWNY_RESIDENTS} — town resident count</li>
- * </ul>
- */
 public final class TownyHook {
 
-    public TownyHook(@NotNull JavaPlugin plugin, @NotNull HofManager hofManager) {
-        hofManager.registerProvider(HofCategory.TOWNY_TOWN_SIZE,   new TownSizeProvider());
-        hofManager.registerProvider(HofCategory.TOWNY_NATION_SIZE, new NationSizeProvider());
-        hofManager.registerProvider(HofCategory.TOWNY_RESIDENTS,   new ResidentProvider());
-    }
+    public TownyHook(@NotNull DiscoveryCorePlugin plugin, @NotNull TownHallManager townHall) {
+        if (Bukkit.getPluginManager().getPlugin("Towny") == null) return;
 
-    // ─── Town Size (blocks) ───────────────────────────────────────────────────
+        plugin.getLogger().info("[Hook] Towny: connected. Injecting into Town Hall.");
 
-    private static class TownSizeProvider implements HofDataProvider {
-        @Override @NotNull public String getCategoryId() { return HofCategory.TOWNY_TOWN_SIZE.name(); }
-
-        @Override @NotNull
-        public List<HofEntry> fetchTop(int limit) {
-            List<HofEntry> entries = new ArrayList<>();
-            long now = System.currentTimeMillis();
-            try {
-                for (Town town : TownyAPI.getInstance().getTowns()) {
-                    int blocks = town.getTownBlocks().size();
-                    if (blocks == 0) continue;
-                    UUID uuid = town.getMayor() != null ? town.getMayor().getUUID() : UUID.randomUUID();
-                    String name = town.getName();
-                    entries.add(new HofEntry(0, uuid, name, blocks, blocks + " blocks", now));
+        townHall.addDataProvider(() -> {
+            List<HallEntry> entries = new ArrayList<>();
+            TownyAPI api = TownyAPI.getInstance();
+            
+            if (api != null) {
+                for (Town town : api.getTowns()) {
+                    if (town.getMayor() != null) {
+                        int size = town.getNumTownBlocks();
+                        if (size > 0) {
+                            entries.add(new HallEntry(
+                                    town.getMayor().getUUID(),
+                                    town.getName() + " (Mayor " + town.getMayor().getName() + ")",
+                                    size,
+                                    size + " blocks",
+                                    "Town Size"
+                            ));
+                        }
+                    }
                 }
-            } catch (Throwable ignored) {}
-            return sortAndLimit(entries, limit);
-        }
-    }
-
-    // ─── Nation Size (towns) ──────────────────────────────────────────────────
-
-    private static class NationSizeProvider implements HofDataProvider {
-        @Override @NotNull public String getCategoryId() { return HofCategory.TOWNY_NATION_SIZE.name(); }
-
-        @Override @NotNull
-        public List<HofEntry> fetchTop(int limit) {
-            List<HofEntry> entries = new ArrayList<>();
-            long now = System.currentTimeMillis();
-            try {
-                for (Nation nation : TownyAPI.getInstance().getNations()) {
-                    int towns = nation.getTowns().size();
-                    if (towns == 0) continue;
-                    UUID uuid = nation.getKing() != null ? nation.getKing().getUUID() : UUID.randomUUID();
-                    String name = nation.getName();
-                    entries.add(new HofEntry(0, uuid, name, towns, towns + " towns", now));
+                for (Nation nation : api.getNations()) {
+                    if (nation.getKing() != null) {
+                        int size = nation.getNumTownblocks();
+                        if (size > 0) {
+                            entries.add(new HallEntry(
+                                    nation.getKing().getUUID(),
+                                    nation.getName() + " (King " + nation.getKing().getName() + ")",
+                                    size,
+                                    size + " blocks",
+                                    "Nation Size"
+                            ));
+                        }
+                    }
                 }
-            } catch (Throwable ignored) {}
-            return sortAndLimit(entries, limit);
-        }
-    }
-
-    // ─── Residents (town resident count) ─────────────────────────────────────
-
-    private static class ResidentProvider implements HofDataProvider {
-        @Override @NotNull public String getCategoryId() { return HofCategory.TOWNY_RESIDENTS.name(); }
-
-        @Override @NotNull
-        public List<HofEntry> fetchTop(int limit) {
-            List<HofEntry> entries = new ArrayList<>();
-            long now = System.currentTimeMillis();
-            try {
-                for (Town town : TownyAPI.getInstance().getTowns()) {
-                    int residents = town.getResidents().size();
-                    if (residents == 0) continue;
-                    UUID uuid = town.getMayor() != null ? town.getMayor().getUUID() : UUID.randomUUID();
-                    String name = town.getName();
-                    entries.add(new HofEntry(0, uuid, name, residents, residents + " residents", now));
-                }
-            } catch (Throwable ignored) {}
-            return sortAndLimit(entries, limit);
-        }
-    }
-
-    // ─── Shared helper ────────────────────────────────────────────────────────
-
-    private static List<HofEntry> sortAndLimit(List<HofEntry> entries, int limit) {
-        entries.sort(Comparator.comparingDouble(HofEntry::getValue).reversed());
-        if (entries.size() > limit) entries = entries.subList(0, limit);
-        for (int i = 0; i < entries.size(); i++) entries.get(i).setRank(i + 1);
-        return entries;
+            }
+            return entries;
+        });
     }
 }

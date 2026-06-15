@@ -1,61 +1,47 @@
 package dev.discoverycore.discovery;
 
 import dev.discoverycore.DiscoveryCorePlugin;
-import dev.discoverycore.broadcast.BroadcastManager;
 import dev.discoverycore.config.MainConfig;
 import dev.discoverycore.storage.StorageBackend;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 /**
  * Core of the Discovery system.
- *
- * <p>Maintains an in-memory set of already-recorded type keys for O(1) lookup.
- * All write operations delegate to the {@link StorageBackend}.
- *
- * <p>Thread-safe: {@link #tryRecord} may be called from any thread.
+ * V2.5: Acts as the memory of the server.
  */
 public final class DiscoveryManager {
 
     private final DiscoveryCorePlugin plugin;
-    private final MainConfig          config;
-    private final StorageBackend      storage;
-    private final Logger              log;
+    private final MainConfig config;
+    private final StorageBackend storage;
+    private final Logger log;
+    private final DiscoveryBridge bridge;
 
-    /** In-memory index: typeKey → entry (fast lookups). */
     private final Map<String, DiscoveryEntry> discoveries = new ConcurrentHashMap<>();
-
-    /** Loaded type definitions from categories.yml */
     private final Map<String, DiscoveryTypeDefinition> typeDefinitions = new ConcurrentHashMap<>();
-
-    private BroadcastManager broadcastManager;
 
     public DiscoveryManager(
             @NotNull DiscoveryCorePlugin plugin,
             @NotNull MainConfig config,
             @NotNull StorageBackend storage) {
-        this.plugin  = plugin;
-        this.config  = config;
+        this.plugin = plugin;
+        this.config = config;
         this.storage = storage;
-        this.log     = plugin.getLogger();
+        this.log = plugin.getLogger();
+        this.bridge = new DiscoveryBridge(plugin);
     }
 
-    public void setBroadcastManager(@NotNull BroadcastManager broadcastManager) {
-        this.broadcastManager = broadcastManager;
-    }
-
-    // ─── Startup ──────────────────────────────────────────────────────────────
-
-    /**
-     * Load all persisted discoveries into memory and load type definitions.
-     * Call once during plugin enable.
-     */
     public void load() {
         discoveries.clear();
         List<DiscoveryEntry> stored = storage.loadAllDiscoveries();
@@ -82,96 +68,68 @@ public final class DiscoveryManager {
         if (section == null) return;
         for (String key : section.getKeys(false)) {
             ConfigurationSection cs = section.getConfigurationSection(key);
-            if (cs == null) continue;
-            if (!cs.getBoolean("enabled", true)) continue;
+            if (cs == null || !cs.getBoolean("enabled", true)) continue;
 
-            String categoryStr  = cs.getString("category", "CUSTOM");
-            String displayName  = cs.getString("display-name", key);
-            String achieveText  = cs.getString("achievement-text", key);
-            String iconMat      = cs.getString("icon", "PAPER");
+            String categoryStr = cs.getString("category", "CUSTOM");
+            String displayName = cs.getString("display-name", key);
+            String achieveText = cs.getString("achievement-text", key);
+            String iconMat = cs.getString("icon", "PAPER");
+            String rarityStr = cs.getString("rarity", "COMMON");
+            int importance = cs.getInt("importance", 1);
+            List<String> tags = cs.getStringList("tags");
 
             DiscoveryCategory cat = DiscoveryCategory.fromString(categoryStr);
+            DiscoveryRarity rarity = DiscoveryRarity.fromString(rarityStr);
+
             typeDefinitions.put(key.toUpperCase(), new DiscoveryTypeDefinition(
-                    key.toUpperCase(), cat, displayName, achieveText, iconMat));
+                    key.toUpperCase(), cat, displayName, achieveText, iconMat, rarity, importance, tags));
         }
     }
 
-    // ─── Core API ─────────────────────────────────────────────────────────────
-
-    /**
-     * Attempt to record a discovery.
-     *
-     * <p>If a discovery with {@code typeKey} already exists, returns {@link Optional#empty()}.
-     * Otherwise, persists the discovery, broadcasts it and returns the new entry.
-     *
-     * @param playerUuid     discoverer UUID
-     * @param playerName     discoverer name
-     * @param category       broad category
-     * @param discoveryType  human-readable type label
-     * @param discoveryObject specific item/boss/etc.
-     * @param achievementText broadcast verb phrase ("slay the Ender Dragon")
-     * @param typeKey        unique key for this discovery type
-     * @return the new entry, or empty if already recorded
-     */
     @NotNull
-    public Optional<DiscoveryEntry> tryRecord(
-            @NotNull UUID playerUuid,
-            @NotNull String playerName,
-            @NotNull DiscoveryCategory category,
-            @NotNull String discoveryType,
-            @NotNull String discoveryObject,
-            @NotNull String achievementText,
-            @NotNull String typeKey) {
+    public DiscoveryBuilder builder(@NotNull String typeKey) {
+        return new DiscoveryBuilder(typeKey, this);
+    }
 
-        if (!config.isCategoryEnabled(category)) return Optional.empty();
-        if (discoveries.containsKey(typeKey)) return Optional.empty();
+    @NotNull
+    Optional<DiscoveryEntry> commit(@NotNull DiscoveryBuilder b) {
+        if (!config.isCategoryEnabled(b.category.getId())) return Optional.empty();
+        if (discoveries.containsKey(b.typeKey)) return Optional.empty();
 
-        // Double-check storage (handles edge case of two simultaneous events)
         synchronized (this) {
-            if (discoveries.containsKey(typeKey)) return Optional.empty();
-            if (storage.hasDiscovery(typeKey)) {
-                // Another thread beat us — reload from storage
+            if (discoveries.containsKey(b.typeKey)) return Optional.empty();
+            if (storage.hasDiscovery(b.typeKey)) {
                 List<DiscoveryEntry> fresh = storage.loadAllDiscoveries();
                 fresh.forEach(e -> discoveries.putIfAbsent(e.getTypeKey(), e));
                 return Optional.empty();
             }
 
-            DiscoveryEntry entry = new DiscoveryEntry(
-                    typeKey, playerUuid, playerName, category,
-                    discoveryType, discoveryObject, achievementText);
-
-            storage.saveDiscovery(entry);
-            discoveries.put(typeKey, entry);
-
-            // Broadcast on the main thread
-            if (broadcastManager != null) {
-                plugin.getServer().getScheduler().runTask(plugin, () ->
-                        broadcastManager.broadcastDiscovery(entry));
+            DiscoveryContext ctx = DiscoveryContext.gatherCurrentContext();
+            
+            // Gather witnesses if not explicitly provided
+            List<UUID> witnesses = b.witnesses;
+            if (witnesses.isEmpty()) {
+                witnesses = Bukkit.getOnlinePlayers().stream()
+                        .map(Player::getUniqueId)
+                        .filter(id -> !id.equals(b.playerUuid))
+                        .collect(Collectors.toList());
             }
 
-            log.info("[Discovery] New discovery: " + typeKey + " by " + playerName);
+            DiscoveryEntry entry = new DiscoveryEntry(
+                    b.typeKey, b.playerUuid, b.playerName, b.category, b.rarity, b.importance,
+                    b.series, b.sourcePlugin, b.tags, b.discoveryType, b.discoveryObject,
+                    b.achievementText, b.quote, LocalDate.now(), System.currentTimeMillis(),
+                    ctx, b.world, b.x, b.y, b.z, witnesses, b.metadata
+            );
+
+            storage.saveDiscovery(entry);
+            discoveries.put(b.typeKey, entry);
+
+            bridge.announceAndFire(entry);
+            log.info("[Discovery] New discovery: " + b.typeKey + " by " + b.playerName);
             return Optional.of(entry);
         }
     }
-
-    /** Convenience overload using type definition from categories.yml. */
-    @NotNull
-    public Optional<DiscoveryEntry> tryRecord(
-            @NotNull UUID playerUuid,
-            @NotNull String playerName,
-            @NotNull String typeKey) {
-
-        DiscoveryTypeDefinition def = typeDefinitions.get(typeKey.toUpperCase());
-        if (def == null) {
-            // Auto-create a minimal definition
-            def = new DiscoveryTypeDefinition(
-                    typeKey, DiscoveryCategory.CUSTOM, typeKey, typeKey, "PAPER");
-        }
-        return tryRecord(playerUuid, playerName,
-                def.category(), def.displayName(), typeKey, def.achievementText(), typeKey);
-    }
-
-    // ─── Queries ──────────────────────────────────────────────────────────────
 
     public boolean hasDiscovery(@NotNull String typeKey) {
         return discoveries.containsKey(typeKey.toUpperCase());
@@ -182,7 +140,6 @@ public final class DiscoveryManager {
         return discoveries.get(typeKey.toUpperCase());
     }
 
-    /** All discoveries, sorted newest first. */
     @NotNull
     public List<DiscoveryEntry> getAllDiscoveries() {
         return discoveries.values().stream()
@@ -190,39 +147,84 @@ public final class DiscoveryManager {
                 .toList();
     }
 
-    /** Discoveries filtered by category, sorted newest first. */
-    @NotNull
-    public List<DiscoveryEntry> getDiscoveries(@NotNull DiscoveryCategory category) {
-        return getAllDiscoveries().stream()
-                .filter(e -> e.getCategory() == category)
-                .toList();
-    }
-
     public int getTotalCount() { return discoveries.size(); }
 
-    public int getUniqueDiscovererCount() {
-        return (int) discoveries.values().stream()
-                .map(DiscoveryEntry::getPlayerUuid)
-                .distinct()
-                .count();
-    }
-
-    @NotNull
-    public Map<String, DiscoveryTypeDefinition> getTypeDefinitions() {
-        return Collections.unmodifiableMap(typeDefinitions);
-    }
-
-    /** Register a type definition programmatically (from hooks / API). */
     public void registerTypeDefinition(@NotNull DiscoveryTypeDefinition def) {
         typeDefinitions.put(def.typeKey().toUpperCase(), def);
     }
-
-    // ─── Inner record ─────────────────────────────────────────────────────────
+    
+    @Nullable
+    public DiscoveryTypeDefinition getTypeDefinition(String key) {
+        return typeDefinitions.get(key.toUpperCase());
+    }
 
     public record DiscoveryTypeDefinition(
-            String typeKey,
-            DiscoveryCategory category,
-            String displayName,
-            String achievementText,
-            String iconMaterial) {}
+            String typeKey, DiscoveryCategory category, String displayName,
+            String achievementText, String iconMaterial, DiscoveryRarity defaultRarity,
+            int defaultImportance, List<String> defaultTags) {}
+
+    // Builder Class
+    public static class DiscoveryBuilder {
+        private final String typeKey;
+        private final DiscoveryManager manager;
+        
+        private UUID playerUuid;
+        private String playerName;
+        private DiscoveryCategory category = DiscoveryCategory.CUSTOM;
+        private DiscoveryRarity rarity = DiscoveryRarity.COMMON;
+        private int importance = 1;
+        private String series = null;
+        private String sourcePlugin = "UNKNOWN";
+        private List<String> tags = new ArrayList<>();
+        private String discoveryType = "Unknown";
+        private String discoveryObject = "Unknown";
+        private String achievementText = "discovered something";
+        private String quote = null;
+        private String world = null;
+        private int x = 0, y = 0, z = 0;
+        private List<UUID> witnesses = new ArrayList<>();
+        private String metadata = "{}";
+
+        private DiscoveryBuilder(String typeKey, DiscoveryManager manager) {
+            this.typeKey = typeKey.toUpperCase();
+            this.manager = manager;
+            
+            DiscoveryTypeDefinition def = manager.getTypeDefinition(this.typeKey);
+            if (def != null) {
+                this.category = def.category();
+                this.discoveryType = def.displayName();
+                this.achievementText = def.achievementText();
+                this.rarity = def.defaultRarity();
+                this.importance = def.defaultImportance();
+                if (def.defaultTags() != null) this.tags.addAll(def.defaultTags());
+            } else {
+                this.discoveryType = this.typeKey;
+            }
+        }
+
+        public DiscoveryBuilder player(UUID uuid, String name) {
+            this.playerUuid = uuid;
+            this.playerName = name;
+            return this;
+        }
+
+        public DiscoveryBuilder category(DiscoveryCategory category) { this.category = category; return this; }
+        public DiscoveryBuilder rarity(DiscoveryRarity rarity) { this.rarity = rarity; return this; }
+        public DiscoveryBuilder importance(int importance) { this.importance = importance; return this; }
+        public DiscoveryBuilder series(String series) { this.series = series; return this; }
+        public DiscoveryBuilder sourcePlugin(String plugin) { this.sourcePlugin = plugin; return this; }
+        public DiscoveryBuilder addTag(String tag) { this.tags.add(tag); return this; }
+        public DiscoveryBuilder object(String object) { this.discoveryObject = object; return this; }
+        public DiscoveryBuilder achievement(String text) { this.achievementText = text; return this; }
+        public DiscoveryBuilder quote(String quote) { this.quote = quote; return this; }
+        public DiscoveryBuilder location(String world, int x, int y, int z) {
+            this.world = world; this.x = x; this.y = y; this.z = z; return this;
+        }
+        public DiscoveryBuilder metadata(String json) { this.metadata = json; return this; }
+
+        public Optional<DiscoveryEntry> record() {
+            if (playerUuid == null || playerName == null) throw new IllegalStateException("Player must be set");
+            return manager.commit(this);
+        }
+    }
 }

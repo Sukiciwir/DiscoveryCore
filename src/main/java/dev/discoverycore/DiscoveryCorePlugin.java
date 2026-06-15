@@ -10,10 +10,8 @@ import dev.discoverycore.discovery.DiscoveryListener;
 import dev.discoverycore.discovery.DiscoveryManager;
 import dev.discoverycore.gui.GUIListener;
 import dev.discoverycore.gui.MainMenuGUI;
-import dev.discoverycore.halloffame.HofCategory;
 import dev.discoverycore.halloffame.HofManager;
-import dev.discoverycore.halloffame.providers.PlaytimeProvider;
-import dev.discoverycore.halloffame.providers.VanillaStatProvider;
+import dev.discoverycore.halloffame.halls.DiscoveryHallManager;
 import dev.discoverycore.hooks.HookManager;
 import dev.discoverycore.storage.MigrationUtil;
 import dev.discoverycore.storage.SqliteBackend;
@@ -85,12 +83,18 @@ public final class DiscoveryCorePlugin extends JavaPlugin {
 
         // 5. HoF system
         hofManager = new HofManager(this, mainConfig);
+        hofManager.registerHall(new DiscoveryHallManager(this));
+        hofManager.registerHall(new dev.discoverycore.halloffame.halls.CombatHallManager(this));
+        hofManager.registerHall(new dev.discoverycore.halloffame.halls.WealthHallManager(this));
+        hofManager.registerHall(new dev.discoverycore.halloffame.halls.MerchantHallManager(this));
+        hofManager.registerHall(new dev.discoverycore.halloffame.halls.SkillsHallManager(this));
+        hofManager.registerHall(new dev.discoverycore.halloffame.halls.FishingHallManager(this));
+        hofManager.registerHall(new dev.discoverycore.halloffame.halls.TownHallManager(this));
+        hofManager.registerHall(new dev.discoverycore.halloffame.halls.RelicHallManager(this));
         hofManager.load();
 
         // 6. Broadcast (wires into Discovery + HoF)
         broadcastManager = new BroadcastManager(mainConfig, messageConfig, getLogger());
-        discoveryManager.setBroadcastManager(broadcastManager);
-        hofManager.setBroadcastManager(broadcastManager);
 
         // 7. GUI
         mainMenuGUI = new MainMenuGUI(mainConfig, messageConfig, discoveryManager, hofManager);
@@ -105,25 +109,21 @@ public final class DiscoveryCorePlugin extends JavaPlugin {
         hookManager = new HookManager(this, discoveryManager, hofManager);
         hookManager.load();
 
-        // 11. Start HoF refresh scheduler (after hooks register providers)
-        hofManager.startRefreshTask();
-
-        // 12. Public API
+        // 11. Public API
         DiscoveryCoreAPI.init(this);
 
         long elapsed = System.currentTimeMillis() - start;
         getLogger().info("DiscoveryCore v" + getDescription().getVersion()
                 + " enabled in " + elapsed + "ms — "
                 + discoveryManager.getTotalCount() + " discoveries loaded, "
-                + hofManager.getActiveLeaderboardCount() + " leaderboards active.");
+                + hofManager.getAllHalls().size() + " museum halls active.");
     }
 
     // ─── Disable ──────────────────────────────────────────────────────────────
 
     @Override
     public void onDisable() {
-        // Stop HoF refresh scheduler
-        if (hofManager != null) hofManager.stopRefreshTask();
+        if (hofManager != null) hofManager.close();
 
         // Unregister hooks (PAPI etc.)
         if (hookManager != null) hookManager.unload();
@@ -145,12 +145,6 @@ public final class DiscoveryCorePlugin extends JavaPlugin {
     public void reload() {
         reloadConfig();
         loadConfigs();
-
-        // Reload HoF schedule (restart with new interval)
-        if (hofManager != null) {
-            hofManager.stopRefreshTask();
-            hofManager.startRefreshTask();
-        }
 
         // Reload discovery type definitions
         if (discoveryManager != null) discoveryManager.load();
@@ -218,7 +212,7 @@ public final class DiscoveryCorePlugin extends JavaPlugin {
         getCommand("discovery").setExecutor(discoveryCmd);
         getCommand("discovery").setTabCompleter(discoveryCmd);
 
-        HofCommand hofCmd = new HofCommand(this, messageConfig, hofManager, mainMenuGUI);
+        HofCommand hofCmd = new HofCommand(this, messageConfig, mainMenuGUI);
         getCommand("halloffame").setExecutor(hofCmd);
         getCommand("halloffame").setTabCompleter(hofCmd);
     }
@@ -229,33 +223,11 @@ public final class DiscoveryCorePlugin extends JavaPlugin {
         // Vanilla discovery events (dragon, wither, world entry, etc.)
         pm.registerEvents(new DiscoveryListener(this, discoveryManager), this);
 
-        // Vanilla HoF providers (kills, deaths, fishing — no plugin needed)
-        registerVanillaHofProviders();
-
         // GUI click handler
         pm.registerEvents(new GUIListener(mainMenuGUI), this);
     }
 
-    /**
-     * Register HoF providers that use vanilla Bukkit statistics (no plugin required).
-     */
-    private void registerVanillaHofProviders() {
-        // COMBAT_KILLS: Statistic.PLAYER_KILLS
-        hofManager.registerProvider(HofCategory.COMBAT_KILLS,
-                new VanillaStatProvider(HofCategory.COMBAT_KILLS, Statistic.PLAYER_KILLS, "%d kills"));
 
-        // COMBAT_DEATHS: Statistic.DEATHS
-        hofManager.registerProvider(HofCategory.COMBAT_DEATHS,
-                new VanillaStatProvider(HofCategory.COMBAT_DEATHS, Statistic.DEATHS, "%d deaths"));
-
-        // FISHING_TOTAL is covered by EvenMoreFishHook (falls back to vanilla)
-        // Register it here too as backup (hook will overwrite if EMF is loaded)
-        hofManager.registerProvider(HofCategory.FISHING_TOTAL,
-                new VanillaStatProvider(HofCategory.FISHING_TOTAL, Statistic.FISH_CAUGHT, "%d fish"));
-
-        // PLAYTIME: Statistic.PLAY_ONE_MINUTE (ticks → hours)
-        hofManager.registerProvider(HofCategory.PLAYTIME, new PlaytimeProvider());
-    }
 
     // ─── Getters (for hooks and API) ───────────────────────────────────────────
 
