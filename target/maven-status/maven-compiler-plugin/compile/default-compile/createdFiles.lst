@@ -37,6 +37,7 @@ dev\discoverycore\command\HofCommand.class
 dev\discoverycore\halloffame\HofEntry.class
 dev\discoverycore\api\DiscoveryCoreAPI.class
 dev\discoverycore\api\HallOfFameAPI.class
+dev\discoverycore\hooks\RarityCoreHook$RarityCountProvider.class
 dev\discoverycore\discovery\DiscoveryManager.class
 dev\discoverycore\hooks\QuickShopHikariHook$QuickShopSalesProvider.class
 dev\discoverycore\halloffame\providers\VanillaStatProvider.class
@@ -52,6 +53,7 @@ dev\discoverycore\discovery\DiscoveryListener.class
 dev\discoverycore\storage\SqliteBackend.class
 dev\discoverycore\discovery\DiscoveryListener$1.class
 dev\discoverycore\halloffame\HofManager$HofCustomLeaderboard.class
+dev\discoverycore\hooks\RarityCoreHook$LegacyProvider.class
 dev\discoverycore\discovery\DiscoveryEntry.class
 dev\discoverycore\hooks\CrazyCratesHook.class
 dev\discoverycore\gui\MainMenuGUI.class

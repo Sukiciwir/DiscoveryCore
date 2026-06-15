@@ -68,9 +68,19 @@ public enum HofCategory {
             "Theosis"),
 
     // ─── Collections ──────────────────────────────────────────────────────────
-    COLLECTION_MYTHIC(
-            "<light_purple><bold>Most Mythic Items</bold></light_purple>",
-            Material.AMETHYST_SHARD,
+    COLLECTION_DIVINE(
+            "<gold><bold>Most Divine Items</bold></gold>",
+            Material.NETHER_STAR,
+            "RarityCore"),
+
+    COLLECTION_ANCIENT(
+            "<dark_purple><bold>Most Ancient Items</bold></dark_purple>",
+            Material.ECHO_SHARD,
+            "RarityCore"),
+
+    COLLECTION_LEGACY(
+            "<light_purple><bold>Most Legacy Items</bold></light_purple>",
+            Material.TOTEM_OF_UNDYING,
             "RarityCore"),
 
     COLLECTION_COMPLETION(

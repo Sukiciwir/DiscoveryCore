@@ -20,6 +20,7 @@ softdepend:
   - PlayerPoints
   - QuickShop-Hikari
   - PlayTime
+  - Theosis
 
 commands:
   discovery:
